@@ -5,7 +5,10 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from . import DaedEntryData
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -132,22 +135,23 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up the daed sensors."""
-    runtime: DaedRuntime = hass.data[DOMAIN][entry.entry_id]
+    entry_data: DaedEntryData = hass.data[DOMAIN][entry.entry_id]
 
     entities: list[SensorEntity] = [
-        DaedRuntimeSensor(runtime.runtime, description)
+        DaedRuntimeSensor(entry_data.runtime, description)
         for description in RUNTIME_SENSORS
     ]
     entities.extend(
-        DaedGroupSensor(runtime.runtime, group) for group in runtime.runtime.data.groups
+        DaedGroupSensor(entry_data.runtime, group)
+        for group in entry_data.runtime.data.groups
     )
     entities.extend(
-        DaedSubscriptionSensor(runtime.runtime, sub)
-        for sub in runtime.runtime.data.subscriptions
+        DaedSubscriptionSensor(entry_data.runtime, sub)
+        for sub in entry_data.runtime.data.subscriptions
     )
     entities.extend(
-        DaedLatencySensor(runtime.latency, latency)
-        for latency in (runtime.latency.data or {}).values()
+        DaedLatencySensor(entry_data.latency, latency)
+        for latency in (entry_data.latency.data or {}).values()
     )
     async_add_entities(entities)
 
@@ -242,7 +246,7 @@ class DaedSubscriptionSensor(DaedRuntimeEntity, SensorEntity):
 
     _attr_icon = "mdi:playlist-check"
     _attr_device_class = SensorDeviceClass.ENUM
-    _attr_options = ["ok", "error"]
+    _attr_options: tuple[str, ...] = ("ok", "error")
     _attr_translation_key = "subscription_status"
 
     def __init__(

@@ -13,7 +13,7 @@ from __future__ import annotations
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Self
 from unittest.mock import patch
 
 import aiohttp
@@ -235,7 +235,7 @@ class _FailingResponse:
     async def __aenter__(self):
         raise aiohttp.ClientConnectionError("Connection refused")
 
-    async def __aexit__(self, *args: Any) -> None:
+    async def __aexit__(self, *args: object) -> None:
         """Exit the response context."""
 
 
@@ -253,11 +253,11 @@ class FakeResponse:
 
         return json.dumps(self._payload)
 
-    async def __aenter__(self) -> FakeResponse:
+    async def __aenter__(self) -> Self:
         """Enter the response context."""
         return self
 
-    async def __aexit__(self, *args: Any) -> None:
+    async def __aexit__(self, *args: object) -> None:
         """Exit the response context."""
 
 
@@ -296,10 +296,10 @@ def config_entry(mock: DaedMock, **kwargs: Any) -> Any:
 
 
 __all__ = [
-    "DaedMock",
-    "config_entry",
     "DEFAULT_RESPONSES",
     "TOKEN",
+    "DaedMock",
+    "config_entry",
     "entry_data",
     "install_daed",
     "kind_of",

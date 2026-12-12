@@ -57,14 +57,14 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up the daed binary sensors."""
-    runtimes = hass.data[DOMAIN][entry.entry_id]
+    entry_data = hass.data[DOMAIN][entry.entry_id]
     entities: list[BinarySensorEntity] = [
-        DaedRuntimeBinarySensor(runtimes.runtime, description)
+        DaedRuntimeBinarySensor(entry_data.runtime, description)
         for description in RUNTIME_BINARY_SENSORS
     ]
     entities.extend(
-        DaedNodeAliveBinarySensor(runtimes.latency, node_id)
-        for node_id in (runtimes.latency.data or {})
+        DaedNodeAliveBinarySensor(entry_data.latency, node_id)
+        for node_id in (entry_data.latency.data or {})
     )
     async_add_entities(entities)
 

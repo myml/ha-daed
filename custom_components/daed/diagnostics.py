@@ -18,8 +18,8 @@ async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry
 ) -> dict[str, Any]:
     """Return diagnostics for a daed config entry."""
-    runtime = hass.data[DOMAIN][entry.entry_id]
-    data = runtime.runtime.data
+    entry_data = hass.data[DOMAIN][entry.entry_id]
+    data = entry_data.runtime.data
     return {
         "entry": {
             "data": async_redact_data(dict(entry.data), TO_REDACT),
@@ -40,10 +40,12 @@ async def async_get_config_entry_diagnostics(
             "groups": [asdict(group) for group in data.groups],
             "subscriptions": [asdict(sub) for sub in data.subscriptions],
         },
-        "latencies": [asdict(item) for item in (runtime.latency.data or {}).values()],
+        "latencies": [
+            asdict(item) for item in (entry_data.latency.data or {}).values()
+        ],
         "coordinators": {
-            "runtime": _coordinator_state(runtime.runtime),
-            "latency": _coordinator_state(runtime.latency),
+            "runtime": _coordinator_state(entry_data.runtime),
+            "latency": _coordinator_state(entry_data.latency),
         },
     }
 

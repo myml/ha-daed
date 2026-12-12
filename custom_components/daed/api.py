@@ -80,8 +80,7 @@ def normalize_base_url(base_url: str) -> str:
         raise DaedConnectionError(f"Invalid daed base URL: {base_url}")
 
     path = parsed.path.rstrip("/")
-    if path.endswith(GRAPHQL_PATH):
-        path = path[: -len(GRAPHQL_PATH)]
+    path = path.removesuffix(GRAPHQL_PATH)
 
     return urlunparse((parsed.scheme, parsed.netloc, path, "", "", ""))
 

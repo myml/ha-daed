@@ -65,7 +65,7 @@ SELECT_CONFIG_SCHEMA = vol.Schema(
 
 
 @dataclass(slots=True)
-class DaedRuntime:
+class DaedEntryData:
     """The coordinators belonging to one daed config entry."""
 
     runtime: DaedRuntimeCoordinator
@@ -104,7 +104,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # The latency cache is optional: a failure must never fail the entry.
     await latency.async_refresh()
 
-    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = DaedRuntime(
+    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = DaedEntryData(
         runtime=runtime, latency=latency
     )
 
@@ -164,7 +164,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         return False
 
-    runtimes: dict[str, DaedRuntime] = hass.data.get(DOMAIN, {})
+    runtimes: dict[str, DaedEntryData] = hass.data.get(DOMAIN, {})
     runtimes.pop(entry.entry_id, None)
 
     if not runtimes:
@@ -185,9 +185,9 @@ async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> Non
     await hass.config_entries.async_reload(entry.entry_id)
 
 
-def _async_runtime(hass: HomeAssistant, entry_id: str | None) -> DaedRuntime:
+def _async_runtime(hass: HomeAssistant, entry_id: str | None) -> DaedEntryData:
     """Return the single runtime, or the one the service call targets."""
-    runtimes: dict[str, DaedRuntime] = hass.data.get(DOMAIN, {})
+    runtimes: dict[str, DaedEntryData] = hass.data.get(DOMAIN, {})
     if not runtimes:
         raise ServiceValidationError("daed is not configured")
 
